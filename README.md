@@ -20,7 +20,7 @@ The home page reads shift 1 from testnet. To pay a new shift in the browser, ope
 
 TipOut is a tip-pool payout for a small bar or restaurant. The house enters one shift: who worked, the role weights, the hours, and the tips. A Soroban contract holds the pool and pays each person their share in testnet USDC. Every share comes with a plain-language explanation of the arithmetic.
 
-The idea comes from Omar Jackson's experience bussing at Wonderbarz, where the tip-out was counted by hand at the end of the night. This repository does not claim anything else about that job, and it does not invent users or volume.
+Omar Jackson has worked bussing at Wonderbarz. This repository does not claim anything else about that job, and it does not invent users or volume.
 
 Testnet only. The USDC in this project has no dollar value.
 
