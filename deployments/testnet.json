@@ -1,0 +1,32 @@
+{
+  "network": "testnet",
+  "passphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "horizonUrl": "https://horizon-testnet.stellar.org",
+  "friendbotUrl": "https://friendbot.stellar.org",
+  "faucetUrl": "https://faucet.circle.com/",
+  "usdc": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "contractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "decimals": 7
+  },
+  "contractId": "CDB5FYKRGRTW27A2LHPVH7GNJRTGP3V5WSNUJAXEJEDNU4MXITCI7YZB",
+  "admin": "GCHYTJNZRIX5LWOHBN6AF7MQGQGB45FIHTA3T6X57RLCM3RE4UGOUDCS",
+  "deployTx": "c29f88ad7bfdc79f0208a620ddb58e1496d48779f50c47e8bcce6a7f3d79167b",
+  "wasmHash": "b7cc1d2e293daec6ea562ff8dbf54d90f5d33feca0e1b5b9e189f63c8d1185b4",
+  "exampleShiftId": 1,
+  "exampleAccounts": [
+    "GBZ2NLKMDALWCJDSKLZT6HWLLNKDMFK4VWGM4YMFR2ZM6SVD2AIBDDCL",
+    "GAX7PXFZ56VX5O6NEOVG3K4HAQTUBYXEEMS2BFZVIM4KSAJCQBIEFMNC",
+    "GCS6KLOPI7MYBXAG3XDO46PLPA2W6KMQFTWYCYNRZSDNZIRJO7667LRG"
+  ],
+  "transactions": {
+    "wasmUpload": "fb8d726ab956ff5e7bd4d6361511ea88ed3076be7bd3f6909df36e483532aa5b",
+    "deploy": "c29f88ad7bfdc79f0208a620ddb58e1496d48779f50c47e8bcce6a7f3d79167b",
+    "createShift": "b5eda4a4d811d86460683050adac9e991ef71faa75d07a85ab0c1fe25fd5eff1",
+    "houseDeposit": "2562a4261d4e27bab0186929d49e30acf5c14996a3e88dd857306ca90962b09e",
+    "customerDeposit": "d97a15c39024a0b43b83024b4496cf46140b5a458e2801c189e4424b8952989d",
+    "settle": "c17e83802214470a5c706138105dd53609e7d662ff43286ca0304fbd02444b34"
+  }
+}
