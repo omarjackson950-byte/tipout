@@ -1,10 +1,30 @@
 # TipOut
 
+## Judge quickstart
+
+Live app: the public URL is added here when the Grok Build publish finishes. Until then, `cd web && npm run dev`.
+
+Contract: [`CDB5FYKRGRTW27A2LHPVH7GNJRTGP3V5WSNUJAXEJEDNU4MXITCI7YZB`](https://stellar.expert/explorer/testnet/contract/CDB5FYKRGRTW27A2LHPVH7GNJRTGP3V5WSNUJAXEJEDNU4MXITCI7YZB)
+
+```bash
+cargo test --manifest-path contracts/tipout/Cargo.toml
+cd web && npm install && npm test
+cd web && npm run dev
+```
+
+The home page reads shift 1 from testnet. To pay a new shift in the browser, open New shift and choose **Create a key and get 5 USDC**. That uses Friendbot, a USDC trustline, and TipOut's own faucet (5 Circle testnet USDC, once per account, no CAPTCHA). Then pay the prefilled $4.00 shift.
+
 TipOut is a tip-pool payout for a small bar or restaurant. The house enters one shift: who worked, the role weights, the hours, and the tips. A Soroban contract holds the pool and pays each person their share in testnet USDC. Every share comes with a plain-language explanation of the arithmetic.
 
 The idea comes from Omar Jackson's experience bussing at Wonderbarz, where the tip-out was counted by hand at the end of the night. This repository does not claim anything else about that job, and it does not invent users or volume.
 
 Testnet only. The USDC in this project has no dollar value.
+
+## Why this matters
+
+The person who closes a small bar is still in the building. They have a phone, the jar, the card tips, and a list of who got cut. The weights are the ones that house already uses. Two things go wrong: the leftover cent, which makes the shares look short, and the cash, which often goes out late.
+
+TipOut is that close, written down. The contract holds the pool so the amount paid is the amount deposited. Each person can read the fraction, who got the leftover base unit, and the exact USDC units. That is the argument, settled on the receipt.
 
 ## The problem
 
@@ -42,18 +62,27 @@ Those sentences are a fixed template over the on-chain numbers. The same shift a
 ## Architecture
 
 ```mermaid
-flowchart LR
-  house[House phone] --> app[TipOut web app]
-  customer[Customer QR] --> app
-  app --> rpc[Stellar testnet RPC]
-  rpc --> tipout[TipOut contract]
-  tipout --> usdc[Circle testnet USDC]
-  usdc --> staff[Staff accounts]
+flowchart TD
+  phone[House or staff phone]
+  app[TipOut web app]
+  rpc[Stellar testnet RPC and Horizon]
+  tipout[TipOut escrow]
+  faucet[TipOut faucet]
+  usdc[Circle testnet USDC]
+  staff[Staff addresses]
+
+  phone --> app
+  app --> rpc
+  rpc --> tipout
+  rpc --> faucet
+  faucet --> usdc
+  tipout --> usdc
+  usdc --> staff
 ```
 
-- `contracts/tipout` is the Soroban contract. `src/split.rs` is the rounding. `src/lib.rs` is the escrow: open, deposit, settle, cancel, and the views a phone needs.
-- `web` is a React app. It reads the contract for the example shift and, when you paste a testnet secret, signs from the browser. The secret stays in `sessionStorage`. Nothing is sent to a TipOut server, because there isn't one.
-- State lives on the contract. The app does not have its own database.
+- `contracts/tipout` holds one shift at a time in the sense of one record: open, deposit, settle, cancel. `src/split.rs` is the rounding. The account that opens a shift is the only one that can settle or cancel it.
+- `contracts/faucet` gives each address 5 USDC once, from a balance this demo prefunded. It is the same Circle token, so a judge does not have to pass Circle's CAPTCHA.
+- `web` is a static React app. It reads shift 1 with no key. A generated testnet secret stays in `sessionStorage` and signs there. There is no TipOut server.
 
 USDC is the Circle testnet asset, not a lookalike token.
 
@@ -80,6 +109,13 @@ RPC: `https://soroban-testnet.stellar.org`
 | House deposit, $8.00 | [`2562a4261d4e27bab0186929d49e30acf5c14996a3e88dd857306ca90962b09e`](https://stellar.expert/explorer/testnet/tx/2562a4261d4e27bab0186929d49e30acf5c14996a3e88dd857306ca90962b09e) |
 | Second payer, $2.00 | [`d97a15c39024a0b43b83024b4496cf46140b5a458e2801c189e4424b8952989d`](https://stellar.expert/explorer/testnet/tx/d97a15c39024a0b43b83024b4496cf46140b5a458e2801c189e4424b8952989d) |
 | Settle | [`c17e83802214470a5c706138105dd53609e7d662ff43286ca0304fbd02444b34`](https://stellar.expert/explorer/testnet/tx/c17e83802214470a5c706138105dd53609e7d662ff43286ca0304fbd02444b34) |
+| Demo faucet | [`CDH67D2BBJ6T2STRON4OTPMM3TQRWYBFOUISTE6WUEID73YI5IDYA4AL`](https://stellar.expert/explorer/testnet/contract/CDH67D2BBJ6T2STRON4OTPMM3TQRWYBFOUISTE6WUEID73YI5IDYA4AL) |
+| Faucet deploy | [`ae6ef22b7fdbc3226b1f9623cb0e84b3779add5b5e8037104131607eac7b1b45`](https://stellar.expert/explorer/testnet/tx/ae6ef22b7fdbc3226b1f9623cb0e84b3779add5b5e8037104131607eac7b1b45) |
+| Faucet funded with 50 USDC | [`557eacfd92a6afaa5642e207c8f80f2e790914136db6f538f7c5975964f3d322`](https://stellar.expert/explorer/testnet/tx/557eacfd92a6afaa5642e207c8f80f2e790914136db6f538f7c5975964f3d322) |
+| Browser claim, 5 USDC | [`4a9e1fa1e537694a1a50dce5ca66921f8d068a7a73919c0864968de9841a644f`](https://stellar.expert/explorer/testnet/tx/4a9e1fa1e537694a1a50dce5ca66921f8d068a7a73919c0864968de9841a644f) |
+| Browser shift 2 create | [`eead035cafc267a418296ceae5428ed8cca2f1a1986f729a52045316ad30c5ef`](https://stellar.expert/explorer/testnet/tx/eead035cafc267a418296ceae5428ed8cca2f1a1986f729a52045316ad30c5ef) |
+| Browser shift 2 deposit, $4.00 | [`6000f31d4dc0849eec2af9f134dabac73cca3eda4da05e3bb393e2e734d262ae`](https://stellar.expert/explorer/testnet/tx/6000f31d4dc0849eec2af9f134dabac73cca3eda4da05e3bb393e2e734d262ae) |
+| Browser shift 2 settle | [`2dd67b34392094a0a2966ada352730e67aeb73e3752a23dca096cea5eb08c214`](https://stellar.expert/explorer/testnet/tx/2dd67b34392094a0a2966ada352730e67aeb73e3752a23dca096cea5eb08c214) |
 
 After settle, Horizon shows these Circle USDC balances for the three staff accounts. They are test accounts created for the demo, not employees.
 
@@ -150,14 +186,16 @@ Put the new contract id in `deployments/testnet.json` if you want the app to rea
 
 ## How this maps to the rubric
 
-- **Working product.** The contract is deployed. Shift 1 was funded by two accounts and paid three staff in Circle testnet USDC. The transactions above are the record. `npm run dev` shows that shift without a secret.
+- **Working product.** The contract is deployed. Shift 1 was funded by two accounts and paid three staff in Circle testnet USDC. A second contract hands a judge 5 USDC so they can run the next shift in the browser. `npm run dev` shows shift 1 without a secret.
 - **Innovation.** The escrow is not a new idea. The part that is meant to matter at close is the explanation of the leftover base units, including when the cent display adds up short of the pool. The QR page is the same deposit function a second payer uses.
 - **Market fit.** The user is the person closing a small bar: one shift, role weights the house already chose, hours, and a payout people can read. Weights in the form are starting numbers, not an industry rule.
 - **Code quality.** The rounding lives in one function with shared fixtures. The contract updates escrow before it transfers. Tests cover the awkward cases. Secrets are not in the repo.
 
-## What was left out
+## Passkeys, on the roadmap
 
-Passkey staff wallets were not included. Stellar's Smart Account Kit creates a wallet with a WebAuthn ceremony and submits through the OpenZeppelin Channels relayer, which needs an API key. This environment has no platform authenticator, and a relayer key would be a secret. The contract pays any Stellar address, so a passkey account can be a recipient later without a contract change.
+Staff addresses in this demo are ordinary testnet accounts. A passkey wallet can be built on testnet without a paid service: Smart Account Kit submits through Stellar RPC when `forceMethod` is `"rpc"`, and the old Launchtube relay is retired. That path still does not fit this app yet. A new passkey account cannot pay its own network fee, so the first deploy needs a sponsor. The hosted way to sponsor it is an OpenZeppelin Channels key, which would be a secret in a static site. A house key in the browser could sponsor the deploy, and that still depends on a WebAuthn authenticator we could not exercise here.
+
+The contract already pays any Stellar address. A passkey account can be a staff recipient later, with no change to the split.
 
 Customer tipping is the QR page and the second deposit on shift 1. There is no claim that a phone camera was used in a bar.
 
@@ -165,9 +203,9 @@ Cancel returns the whole remaining escrow to the opener. It does not refund a cu
 
 ## A public link
 
-`npm run build` writes a static site to `web/dist`. Routes use a hash (`/#/shift/1`), so the build can be hosted as files. GitHub Pages, Cloudflare Pages, or any static host will do, at no cost beyond the host's free tier. The app talks only to public testnet RPC and Horizon.
+The live app is published from `web/` and linked in the judge quickstart at the top of this file. Routes use a hash (`/#/shift/1`). The page reads shift 1 from Stellar testnet RPC. No sign-in and no password.
 
-The one-command local demo remains `cd web && npm install && npm test && npm run dev`.
+`npm run build` also writes a static site to `web/dist` for any free static host. The app talks only to public testnet RPC, Horizon, and Friendbot.
 
 ## License
 

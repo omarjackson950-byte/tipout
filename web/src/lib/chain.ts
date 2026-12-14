@@ -276,7 +276,30 @@ export async function fundWithFriendbot(publicKey: string): Promise<void> {
   const response = await fetch(`${deployed.friendbotUrl}?addr=${encodeURIComponent(publicKey)}`);
   if (!response.ok) {
     const text = await response.text();
+    if (/exist/i.test(text)) return;
     throw new Error(text.slice(0, 180) || "Friendbot did not fund this account.");
+  }
+}
+
+export async function readUsdc(
+  publicKey: string,
+): Promise<{ funded: boolean; trusts: boolean; balance: string }> {
+  const server = new Horizon.Server(deployed.horizonUrl);
+  try {
+    const account = await server.loadAccount(publicKey);
+    const usdc = account.balances.find(
+      (entry) =>
+        "asset_code" in entry &&
+        entry.asset_code === deployed.usdc.code &&
+        entry.asset_issuer === deployed.usdc.issuer,
+    );
+    return {
+      funded: true,
+      trusts: Boolean(usdc),
+      balance: usdc && "balance" in usdc ? usdc.balance : "0",
+    };
+  } catch {
+    return { funded: false, trusts: false, balance: "0" };
   }
 }
 
@@ -296,8 +319,48 @@ export async function openUsdcTrustline(secret: string): Promise<string> {
     .setTimeout(180)
     .build();
   tx.sign(keypair);
-  const result = await server.submitTransaction(tx);
-  return result.hash;
+  try {
+    const result = await server.submitTransaction(tx);
+    return result.hash;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/op_already_exists|already exists/i.test(message)) return "existing";
+    throw error;
+  }
+}
+
+type FaucetClient = {
+  claim: (args: { caller: string }, options?: SignerFns & { publicKey?: string }) => Promise<InvokeResult>;
+};
+
+export async function claimDemoUsdc(signer: HouseSigner): Promise<string> {
+  if (!deployed.faucetId.startsWith("C")) {
+    throw new Error("This build has no demo faucet.");
+  }
+  const client = (await Client.from({
+    contractId: deployed.faucetId,
+    rpcUrl: deployed.rpcUrl,
+    networkPassphrase: deployed.passphrase,
+    publicKey: signer.publicKey,
+  })) as unknown as FaucetClient;
+  try {
+    const sent = await submit(
+      client.claim({ caller: signer.publicKey }, signing(signer.secret)),
+      signer.secret,
+    );
+    return sent.hash;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/AlreadyClaimed|#1\b/.test(message)) {
+      throw new Error("This account already claimed its 5 testnet USDC.");
+    }
+    if (/Empty|#2\b/.test(message)) {
+      throw new Error(
+        "The demo faucet is empty. Use Circle's faucet instead: it asks you to solve a CAPTCHA, then sends 20 USDC.",
+      );
+    }
+    throw error;
+  }
 }
 
 export async function makeStaffAddress(): Promise<string> {

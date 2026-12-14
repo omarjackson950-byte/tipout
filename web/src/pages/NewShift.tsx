@@ -25,7 +25,7 @@ export function NewShift() {
   const navigate = useNavigate();
   const { house } = useHouse();
   const [label, setLabel] = useState("Friday close");
-  const [amount, setAmount] = useState("10.00");
+  const [amount, setAmount] = useState("4.00");
   const [people, setPeople] = useState<DraftPerson[]>(() => examplePeople());
   const [keepOpen, setKeepOpen] = useState(false);
   const [phase, setPhase] = useState("");
@@ -100,6 +100,9 @@ export function NewShift() {
           Pool, in testnet USDC
           <input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} />
         </label>
+        <p className="note">
+          The in-app faucet sends 5 USDC, once. 4.00 fits in that claim and still shows the leftover base unit.
+        </p>
         {people.map((person, index) => (
           <fieldset key={person.key}>
             <legend>Person {index + 1}</legend>

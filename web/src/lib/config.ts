@@ -14,6 +14,8 @@ export type Deployed = {
     decimals: number;
   };
   contractId: string;
+  faucetId: string;
+  faucetEach: string;
   admin: string;
   deployTx: string;
   wasmHash: string;

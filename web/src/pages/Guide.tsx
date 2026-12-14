@@ -13,13 +13,15 @@ export function Guide() {
       </section>
       <ol className="steps">
         <li>
-          <strong>Make a house account.</strong> On New shift, choose “Make a key”, then “Fund with Friendbot”, then
-          “Trust USDC”.
+          <strong>Set up the house account in the app.</strong> On New shift, choose “Create a key and get 5 USDC”.
+          That asks Friendbot for XLM, opens a USDC trustline, and claims 5 Circle testnet USDC from TipOut's faucet.
+          No CAPTCHA.
         </li>
         <li>
-          <strong>Get testnet USDC</strong> from the{" "}
-          <a href={deployed.faucetUrl}>Circle faucet</a>. Pick Stellar, paste the public address, and request USDC.
-          The faucet allows 20 USDC per address every two hours.
+          <strong>If that faucet is empty,</strong> use the{" "}
+          <a href={deployed.faucetUrl}>Circle faucet</a>. Pick USDC and Stellar Testnet. Circle asks you to solve a
+          CAPTCHA and then sends 20 USDC, with a two-hour wait before the same address can ask again. After a
+          trustline exists you can also run <code>npx @sozu/faucet@0.2.0 claim YOUR_ADDRESS</code>.
         </li>
         <li>
           <strong>Give each coworker an address.</strong> “Make a testnet address” funds a new account and opens its
@@ -40,11 +42,13 @@ export function Guide() {
           Each explanation is written by a fixed template from the on-chain numbers. The same shift always produces
           the same sentences. There is no paid model and no API key.
         </p>
-        <h2>What was left out</h2>
+        <h2>Passkeys, later</h2>
         <p>
-          Passkey staff wallets were not included. Stellar’s Smart Account Kit needs a WebAuthn authenticator and an
-          OpenZeppelin Channels relayer key. This demo pays any Stellar address, so a passkey account can be a
-          recipient later without a contract change.
+          Staff still use ordinary testnet addresses. A passkey wallet is possible on testnet without a paid relayer:
+          Smart Account Kit can submit with <code>forceMethod: &quot;rpc&quot;</code>, and Launchtube is retired. A
+          brand-new passkey account cannot pay its own fee, so the first deploy still needs a sponsor. Putting a
+          relayer key in this static app would publish a secret. The contract already pays any Stellar address, so a
+          passkey account can be added as a recipient when that sponsor path is in the product.
         </p>
         {deployed.contractId ? (
           <p>

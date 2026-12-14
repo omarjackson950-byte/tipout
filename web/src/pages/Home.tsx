@@ -43,6 +43,16 @@ export function Home() {
         <p className="lede">
           A manager enters the shift, the weights, and the hours. A Soroban contract holds the pool and pays each share in testnet USDC. Everyone can read how their number was made.
         </p>
+        <h2>Why this matters</h2>
+        <p>
+          The person closing a small bar is still in the building, with a phone, a jar, and a list of who got cut. The
+          weights are whatever that house already uses. The argument is the leftover cent, and the cash that goes out
+          late.
+        </p>
+        <p>
+          TipOut is that close, written down. The contract holds the pool. Each person can read the fraction, the
+          rounding, and the exact units.
+        </p>
         <div className="actions">
           <Link className="button" to="/shift/new">
             Run a shift

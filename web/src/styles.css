@@ -82,7 +82,19 @@ a { color: inherit; }
   font-size: clamp(2.1rem, 8vw, 3.4rem);
 }
 
-.lede, .intro p { font-size: 1.05rem; line-height: 1.45; }
+.lede, .intro p, .why p { font-size: 1.05rem; line-height: 1.45; }
+
+.intro h2 {
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.35rem;
+  margin: 22px 0 8px;
+}
+
+.checks { margin: 8px 0 14px; padding-left: 1.2rem; }
+.checks li.done { color: #1f6b4a; }
+
+.account .note a, .guide a { color: #8d3b32; }
+.account code { font-size: 0.85rem; overflow-wrap: anywhere; }
 
 .kicker {
   margin: 0 0 6px;
@@ -249,6 +261,11 @@ legend { font-family: Fraunces, Georgia, serif; padding: 0 6px; }
   color: var(--stamp);
   border-radius: 12px;
   padding: 10px 12px;
+}
+
+.message.ok {
+  background: #e7f3ec;
+  color: #1f6b4a;
 }
 
 .qr { text-align: center; }
