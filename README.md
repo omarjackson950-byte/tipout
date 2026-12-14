@@ -4,17 +4,17 @@ Live demo: https://omarjackson950-byte.github.io/tipout/
 
 Source: https://github.com/omarjackson950-byte/tipout
 
+**Who it's for:** the person closing out a small bar or restaurant, and the staff splitting the tips.
+
 ## Judge quickstart
 
-Open the [live demo](https://omarjackson950-byte.github.io/tipout/). It reads shift 1 from testnet. Locally: `cd web && npm run dev`.
-
-Contract: [`CDB5FYKRGRTW27A2LHPVH7GNJRTGP3V5WSNUJAXEJEDNU4MXITCI7YZB`](https://stellar.expert/explorer/testnet/contract/CDB5FYKRGRTW27A2LHPVH7GNJRTGP3V5WSNUJAXEJEDNU4MXITCI7YZB)
+Open the [live demo](https://omarjackson950-byte.github.io/tipout/). It reads shift 1 from testnet. Locally:
 
 ```bash
-cargo test --manifest-path contracts/tipout/Cargo.toml
-cd web && npm install && npm test
-cd web && npm run dev
+cd web && npm install && npm run dev
 ```
+
+Contract: [`CDB5FYKRGRTW27A2LHPVH7GNJRTGP3V5WSNUJAXEJEDNU4MXITCI7YZB`](https://stellar.expert/explorer/testnet/contract/CDB5FYKRGRTW27A2LHPVH7GNJRTGP3V5WSNUJAXEJEDNU4MXITCI7YZB)
 
 The home page reads shift 1 from testnet. To pay a new shift in the browser, open New shift and choose **Create a key and get 5 USDC**. That uses Friendbot, a USDC trustline, and TipOut's own faucet (5 Circle testnet USDC, once per account, no CAPTCHA). Then pay the prefilled $4.00 shift.
 
@@ -133,18 +133,11 @@ The deployer address is `GCHYTJNZRIX5LWOHBN6AF7MQGQGB45FIHTA3T6X57RLCM3RE4UGOUDC
 
 ## How to run
 
-You need Rust 1.100 or newer (the `rust-toolchain.toml` pins 1.100.1), the `wasm32v1-none` target, Stellar CLI 30.0.1 or newer, and Node.js 22.
-
 ```bash
-rustup target add wasm32v1-none
-cargo test --manifest-path contracts/tipout/Cargo.toml
-cd web
-npm install
-npm test
-npm run dev
+cd web && npm install && npm run dev
 ```
 
-Open the URL Vite prints. The home page loads shift 1 from testnet and shows each explanation. Lookup accepts one of the staff addresses above. No secret is required to read.
+Node.js 22. Open the URL Vite prints. The home page loads shift 1 from testnet and shows each explanation. Lookup accepts one of the staff addresses above. No secret is required to read.
 
 To pay a shift of your own on the same contract:
 
@@ -152,6 +145,18 @@ To pay a shift of your own on the same contract:
 2. Get testnet USDC from the [Circle faucet](https://faucet.circle.com/). Choose USDC and Stellar Testnet, and paste the public address. Circle asks for a CAPTCHA and sends 20 USDC per address every two hours. A proof-of-work faucet for the same Circle asset is `npx @sozu/faucet@0.2.0 claim <YOUR_G_ADDRESS>` after the trustline exists.
 3. On each staff row, **Make a testnet address** funds an account and opens its USDC trustline. A payout fails for the whole shift if any recipient cannot hold USDC.
 4. Enter the weights your house already uses and the hours. **Pay the shift** creates the shift, deposits the pool, and settles it. **Leave the pool open** stops before settle and shows a QR code. A second funded account can add USDC from that page. Then the opener pays everyone.
+
+## Environment variables
+
+None required. `PORT` is optional for `npm start` (it defaults to 4173). No secrets. The app reads `deployments/testnet.json`.
+
+### Optional: Rust and the contracts
+
+The web app does not need Rust. `rust-toolchain.toml` pins Rust **1.100.1** (the 27 November 2026 stable, the release after 1.99) and the `wasm32v1-none` target. That is the toolchain these contract tests and a fresh deploy use. Stellar CLI 30.0.1 or newer is only for the CLI commands in this section.
+
+```bash
+cargo test --manifest-path contracts/tipout/Cargo.toml
+```
 
 From the CLI, the same path is `bash scripts/demo-shift.sh` after you set `HOUSE`, `TIPPER`, `SERVER`, `BUSSER`, and `BARTENDER` to Stellar CLI identity names. The script does not contain secrets.
 
@@ -181,6 +186,15 @@ stellar contract deploy \
 ```
 
 Put the new contract id in `deployments/testnet.json` if you want the app to read it. Do not put a secret in that file.
+
+## What is unfinished or mocked
+
+- The faucet is prefunded test USDC.
+- Staff accounts are testnet accounts.
+- Explanations are a template. There is no language model.
+- Passkeys are not built yet. They are on the roadmap below.
+- QR tipping was not tested in a real venue.
+- There is no audit and no mainnet deployment.
 
 ## Tests
 
