@@ -1,8 +1,12 @@
 # TipOut
 
+Live demo: https://omarjackson950-byte.github.io/tipout/
+
+Source: https://github.com/omarjackson950-byte/tipout
+
 ## Judge quickstart
 
-Live app: the public URL is added here when the Grok Build publish finishes. Until then, `cd web && npm run dev`.
+Open the [live demo](https://omarjackson950-byte.github.io/tipout/). It reads shift 1 from testnet. Locally: `cd web && npm run dev`.
 
 Contract: [`CDB5FYKRGRTW27A2LHPVH7GNJRTGP3V5WSNUJAXEJEDNU4MXITCI7YZB`](https://stellar.expert/explorer/testnet/contract/CDB5FYKRGRTW27A2LHPVH7GNJRTGP3V5WSNUJAXEJEDNU4MXITCI7YZB)
 
@@ -203,7 +207,7 @@ Cancel returns the whole remaining escrow to the opener. It does not refund a cu
 
 ## A public link
 
-The live app is published from `web/` and linked in the judge quickstart at the top of this file. Routes use a hash (`/#/shift/1`). The page reads shift 1 from Stellar testnet RPC. No sign-in and no password.
+The live demo is [https://omarjackson950-byte.github.io/tipout/](https://omarjackson950-byte.github.io/tipout/), built from `web/` in [this repository](https://github.com/omarjackson950-byte/tipout). Routes use a hash (`/#/shift/1`). The page reads shift 1 from Stellar testnet RPC. No sign-in and no password.
 
 `npm run build` also writes a static site to `web/dist` for any free static host. The app talks only to public testnet RPC, Horizon, and Friendbot.
 
